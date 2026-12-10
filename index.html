@@ -36,7 +36,7 @@ document.documentElement.classList.add("iq-nologo");
   window.addEventListener('blur', off);
 })();
 </script>
-<script>try{var L=localStorage,y=L.getItem("iqcrypto.style"),t=L.getItem("iqcrypto.theme");if(t==="hacker"||t==="hacker-light"){t=t==="hacker"?"dark":"light";L.setItem("iqcrypto.theme",t)}if(y!=="flat"&&y!=="mixer"&&y!=="mono")L.setItem("iqcrypto.style","mono")}catch(e){}</script>
+<script>try{var L=localStorage,y=L.getItem("iqcrypto.style"),t=L.getItem("iqcrypto.theme");if(t==="hacker"||t==="hacker-light"){t=t==="hacker"?"dark":"light";L.setItem("iqcrypto.theme",t)}if(!L.getItem("iq_tv_v1")){L.setItem("iqcrypto.style","flat")}else if(y!=="flat"&&y!=="mixer"&&y!=="mono")L.setItem("iqcrypto.style","flat")}catch(e){}</script>
 <script>try{var _s=localStorage.getItem("iqcrypto.style");if(_s==="flat"||_s==="mixer"||_s==="mono")document.documentElement.setAttribute("data-style",_s);if(_s==="mono"){var _t=localStorage.getItem("iqcrypto.theme");document.documentElement.setAttribute("data-theme",(_t==="light"||_t==="dark")?_t:(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"))}}catch(e){}</script>
 <script>/* Skin v2 + tirai sambutan aktif sejak byte pertama, supaya tampilan hub (tab, header, daftar pair) tidak sempat terlihat */
 document.documentElement.setAttribute('data-chart-skin','v2');document.documentElement.classList.add('iq-boot');
@@ -3836,6 +3836,7 @@ document.addEventListener('iq-style', (ev) => {
     csApplyAll();
   } catch (e) { /* chart belum siap */ }
 });
+try { if (!localStorage.getItem('iq_tv_v1')) { Object.assign(CS, IQ_THEMES.classic.t); CS.candleTheme = ''; CS.ctype = 'candle'; localStorage.setItem('iq_tv_v1', '1'); localStorage.setItem(CS_KEY, JSON.stringify(CS)); } } catch (e) { /* abaikan */ }
 try { if (!localStorage.getItem('iq_wm_v1')) { CS.wm = true; if (!CS.wmText) CS.wmText = 'IQCRYPTO CHART'; localStorage.setItem('iq_wm_v1', '1'); localStorage.setItem(CS_KEY, JSON.stringify(CS)); } } catch (e) { /* abaikan */ }
 try { if (!localStorage.getItem('iq_theme_v1')) { if (CS.up === '#26a69a' && CS.down === '#ef5350' && CS.bgMode === 'theme') Object.assign(CS, IQ_THEMES.aurora.t); localStorage.setItem('iq_theme_v1', '1'); localStorage.setItem(CS_KEY, JSON.stringify(CS)); } } catch (e) { /* abaikan */ }
 try { if (!localStorage.getItem('iq_wm_v2')) { if (CS.wmSize === 48) CS.wmSize = 16; if (CS.wmOp === 15) CS.wmOp = 40; if (!CS.wmPos) CS.wmPos = 'br'; localStorage.setItem('iq_wm_v2', '1'); localStorage.setItem(CS_KEY, JSON.stringify(CS)); } } catch (e) { /* abaikan */ }
