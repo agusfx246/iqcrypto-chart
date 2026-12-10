@@ -13181,6 +13181,101 @@ body.wl-open #view-chart{margin-right:var(--wlw,340px)}
 #dft .cpb i{border-radius:50%}
 </style>
 <script id="chart-v2-pick">(function(){var v=document.getElementById("view-chart"),bar=v&&v.querySelector(".bar"),pr=document.getElementById("pair"),ex=document.getElementById("exSel"),as=v&&v.querySelector("aside");if(!bar||!pr||!ex||!as)return;var b=document.createElement("button");b.type="button";b.id="c2Pick";b.title="Cari pair & exchange";b.innerHTML='<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><b></b><i></i>';bar.insertBefore(b,bar.firstChild);var G=[["Gambar",[["bUndo","\u21b6 Urungkan"],["bRedo","\u21b7 Ulangi"],["bClear","\ud83d\uddd1 Hapus semua gambar"]]],["Analisis",[["bCu","\u270e Script","Pine Script / JavaScript"],["bReplay","\u25b6 Replay","Putar ulang candle"]]],["Tampilan",[["mChartSet","\u2699 Pengaturan chart","Warna, latar, grid"],["mFit","\u2922 Fit","Tampilkan semua data"],["mLatest","\u21e5 Terkini","Ke harga terkini"],["mAuto","Auto","Skala harga otomatis"],["bFs","\u26f6 Layar penuh",""],["bCcy","Harga dalam",""]]],["Layout",[["bLayout","\u25a6 Layout chart","Pantau beberapa pair / timeframe sekaligus"]]],["Simpan & pantau",[["bShot","\u25a3 Screenshot","Simpan / salin gambar"],["bWatch","\u2606 Watchlist",""]]]],sh=document.createElement("div"),mb=document.createElement("button");sh.id="c2Sheet";v.appendChild(sh);mb.type="button";mb.id="c2Menu";mb.textContent="\u2630 Menu";var bd=document.getElementById("bDraw");bar.insertBefore(mb,bd?bd.nextSibling:b.nextSibling);function gE(i){return document.getElementById(i)}function shClose(){sh.classList.remove("on");sh.innerHTML=""}function shOpen(){var h='<div class="bd"></div><div class="pn">';G.forEach(function(g){h+="<h4>"+g[0]+'</h4><div class="gr">';g[1].forEach(function(it){var e=gE(it[0]);if(!e)return;var d=it[2]||"";if(it[0]==="bCcy")d="Sekarang: "+e.textContent.trim();else if(it[0]==="bWatch")d=/\u2605/.test(e.textContent)?"Sudah di Watchlist (ketuk untuk hapus)":"Tambah pair ini";else if(it[0]==="bFs")d=document.body.classList.contains("chart-fs")?"Keluar layar penuh":"Tampilkan layar penuh";h+='<button type="button" data-i="'+it[0]+'"'+(e.disabled?" disabled":"")+"><b>"+it[1]+"</b>"+(d?"<small>"+d+"</small>":"")+"</button>"});h+="</div>"});sh.innerHTML=h+"</div>";sh.classList.add("on")}mb.onclick=function(e){e.stopPropagation();sh.classList.contains("on")?shClose():shOpen()};sh.onclick=function(e){if(e.target.classList.contains("bd")){shClose();return}var x=e.target.closest("button[data-i]");if(!x||x.disabled)return;var id=x.dataset.i;shClose();setTimeout(function(){var el=gE(id);if(el)el.click()},0)};document.addEventListener("keydown",function(e){if(e.key==="Escape")shClose()});var bk=document.createElement("button");bk.type="button";bk.id="c2Back";bk.setAttribute("aria-label","Kembali");bk.textContent="\u2190";var tl=as.querySelector(".tools");if(tl)tl.insertBefore(bk,tl.firstChild);bk.onclick=function(e){e.stopPropagation();op(false)};var ALL=false,AR=document.createElement("div"),oa=document.createElement("option"),cc={};AR.id="c2AllList";as.appendChild(AR);oa.value="all";oa.textContent="Semua exchange";function mkt(){var a=as.querySelector(".mk button.active");return a&&a.dataset.m||"spot"}function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}function fx(n){try{return typeof fp==="function"?fp(n):String(n)}catch(e){return String(n)}}function draw(){var m=mkt(),c=cc[m];if(!c)return;var q=(document.getElementById("search").value||"").trim().toUpperCase(),sb=as.querySelector(".sorts button.active"),k=sb&&sb.dataset.k||"vol",a=c.filter(function(r){return!q||r.base.toUpperCase().indexOf(q)>=0});a.sort(k==="up"?function(x,y){return y.pct-x.pct}:k==="down"?function(x,y){return x.pct-y.pct}:k==="name"?function(x,y){return x.base<y.base?-1:x.base>y.base?1:0}:function(x,y){return y.q-x.q});AR.innerHTML=a.length?a.slice(0,200).map(function(r){return'<div class="c2ar" data-x="'+r.x+'" data-m="'+r.m+'" data-s="'+esc(r.sym)+'"><div><b>'+esc(r.base)+'</b><small>'+esc(fx(r.price))+" \u00b7 "+(r.m==="futures"?"Perpetual":"Spot")+'</small></div><div class="r"><b>'+esc(r.xl)+'</b><small class="'+(r.pct>=0?"up":"down")+'">'+(r.pct>=0?"+":"")+r.pct.toFixed(2)+"%</small></div></div>"}).join(""):'<div class="c2am">Tidak ditemukan.</div>'}function loadAll(){var m=mkt();if(typeof window.IQChartAll!=="function"){AR.innerHTML='<div class="c2am">Fitur tidak tersedia.</div>';return}if(!cc[m])AR.innerHTML='<div class="c2am">Memuat dari semua exchange\u2026</div>';window.IQChartAll(m).then(function(r){cc[m]=r;if(ALL&&mkt()===m)draw()})}ex.addEventListener("change",function(){ALL=ex.value==="all";v.classList.toggle("c2-all",ALL);if(ALL)loadAll()});AR.onclick=function(e){var r=e.target.closest(".c2ar");if(!r)return;op(false);window.IQChartGo(r.dataset.x,r.dataset.m,r.dataset.s)};var sr=document.getElementById("search");if(sr)sr.addEventListener("input",function(){if(ALL)draw()});var so=as.querySelector(".sorts"),mk2=as.querySelector(".mk");if(so)so.addEventListener("click",function(){setTimeout(function(){if(ALL)draw()},0)});if(mk2)mk2.addEventListener("click",function(){setTimeout(function(){if(ALL)loadAll()},0)});var T=b.querySelector("b"),I=b.querySelector("i"),mp=document.getElementById("mkpill");function up(){var lb="";try{lb=EX_LABEL[exch]||""}catch(e){}if(!lb){var o=ex.options[ex.selectedIndex];lb=o?o.text:""}as.style.setProperty("--c2ex",JSON.stringify(lb));as.style.setProperty("--c2ty",JSON.stringify(mp&&/perp|futures/i.test(mp.textContent)?"Perpetual":"Spot"));T.textContent=(pr.textContent||"-").trim().split("/")[0];I.textContent=(lb+(mp?" \u00b7 "+mp.textContent.trim():"")).toUpperCase()}function pos(){as.style.top=(b.getBoundingClientRect().bottom+6)+"px"}function op(o){v.classList.toggle("c2-open",o);if(!o){ALL=false;v.classList.remove("c2-all");if(oa.parentNode)oa.parentNode.removeChild(oa);try{ex.value=exch}catch(e){}}if(o){if(!oa.parentNode)ex.insertBefore(oa,ex.firstChild);pos();if(ALL)loadAll();if(typeof renderList==="function"){try{renderList()}catch(e){}}var s=document.getElementById("search");if(s)setTimeout(function(){s.focus()},50)}}var mo=new MutationObserver(up);mo.observe(pr,{childList:true,characterData:true,subtree:true});if(mp)mo.observe(mp,{childList:true,characterData:true,subtree:true});ex.addEventListener("change",up);b.onclick=function(e){e.stopPropagation();op(!v.classList.contains("c2-open"))};document.getElementById("list").addEventListener("click",function(){setTimeout(function(){op(false)},0)});document.addEventListener("click",function(e){if(v.classList.contains("c2-open")&&!as.contains(e.target)&&!b.contains(e.target))op(false)});document.addEventListener("keydown",function(e){if(e.key==="Escape")op(false)});window.addEventListener("resize",function(){if(v.classList.contains("c2-open"))pos()});up()})();</script>
+<style id="tvs-css">
+#tvs{position:fixed;inset:0;z-index:400;display:none}
+#tvs.on{display:block}
+#tvs .bd{position:absolute;inset:0;background:rgba(0,0,0,.55)}
+#view-chart #tvs .bx{position:absolute;left:50%;top:6vh;transform:translateX(-50%);width:min(640px,94vw);max-height:84vh;display:flex;flex-direction:column;background:var(--pop,#1e222d);color:var(--txt,#d1d4dc);border:1px solid var(--line,#2a2e39);border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.5)!important;overflow:hidden;font:14px/1.3 var(--font-ui,system-ui,sans-serif)}
+#view-chart #tvs .tp{display:flex;align-items:center;gap:12px;padding:14px 16px}
+#view-chart #tvs .tp svg{width:22px;height:22px;flex:none;fill:none;stroke:var(--mut,#787b86);stroke-width:2;stroke-linecap:round}
+#view-chart #tvs .tp input{flex:1;min-width:0;width:auto;background:none;border:0;outline:0;padding:4px 0;font-size:18px;color:var(--txt,#d1d4dc);border-radius:0}
+#view-chart #tvs .tp input:focus,#view-chart #tvs .tp input:focus-visible{outline:0!important;box-shadow:none!important}
+#view-chart #tvs .tp .x{flex:none;width:30px;height:30px;padding:0;border:0;background:none;color:var(--mut,#787b86);font-size:24px;line-height:1;border-radius:6px;cursor:pointer}
+#view-chart #tvs .tp .x:hover{background:color-mix(in srgb,var(--txt,#d1d4dc) 10%,transparent)}
+#view-chart #tvs .ch{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 14px}
+#view-chart #tvs .ch .pl{display:inline-flex;align-items:center;padding:7px 14px;border-radius:18px;font-weight:600;background:var(--txt,#d1d4dc);color:var(--bg,#131722)}
+#view-chart #tvs .ch select{width:auto;flex:none;padding:7px 12px;border:0;border-radius:18px;font-size:14px;cursor:pointer;color:var(--txt,#d1d4dc);background:color-mix(in srgb,var(--txt,#d1d4dc) 10%,transparent)}
+#view-chart #tvs .ch select option{background:var(--bg,#131722);color:var(--txt,#d1d4dc)}
+#view-chart #tvs .ls{flex:1;min-height:180px;overflow-y:auto;border-top:1px solid var(--line,#2a2e39);overscroll-behavior:contain}
+#view-chart #tvs .rw{display:flex;align-items:center;gap:14px;padding:10px 16px;cursor:pointer}
+#view-chart #tvs .rw:hover,#view-chart #tvs .rw.on{background:color-mix(in srgb,var(--txt,#d1d4dc) 9%,transparent)}
+#view-chart #tvs .av{position:relative;flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:13px;overflow:hidden}
+#view-chart #tvs .av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#fff}
+#view-chart #tvs .nm{flex:1;min-width:0}
+#view-chart #tvs .nm b{display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#view-chart #tvs .nm b em{font-style:normal;color:var(--mut,#787b86);font-weight:500}
+#view-chart #tvs .nm small{display:block;margin-top:2px;font-size:12.5px;color:var(--mut,#787b86);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#view-chart #tvs .nm small i{font-style:normal;margin-left:6px;padding:1px 5px;border-radius:3px;font-size:9.5px;font-weight:700;letter-spacing:.05em;background:color-mix(in srgb,var(--txt,#d1d4dc) 12%,transparent)}
+#view-chart #tvs .pc{flex:none;width:110px;text-align:right;font-variant-numeric:tabular-nums}
+#view-chart #tvs .pc small{display:block;font-size:12px}
+#view-chart #tvs .pc .up{color:var(--up,#26a69a)}#view-chart #tvs .pc .dn{color:var(--down,#ef5350)}
+#view-chart #tvs .ex{flex:none;display:flex;align-items:center;gap:10px;min-width:96px;justify-content:flex-end;color:var(--txt,#d1d4dc)}
+#view-chart #tvs .ea{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;color:#fff}
+#view-chart #tvs .em{padding:26px 16px;color:var(--mut,#787b86);text-align:center}
+@media (max-width:640px){
+  #view-chart #tvs .bx{top:0;left:0;transform:none;width:100vw;height:100vh;height:100dvh;max-height:none;border-radius:0;border:0;padding-top:env(safe-area-inset-top,0px)}
+  #view-chart #tvs .pc{display:none}
+}
+@media (max-width:420px){#view-chart #tvs .ex span:first-child{display:none}#view-chart #tvs .ex{min-width:0}}
+</style>
+<script id="chart-tv-search">(function(){
+var v=document.getElementById('view-chart'),pill=document.getElementById('c2Pick'),sr=document.getElementById('search');
+if(!v||!pill)return;
+var box=document.createElement('div');box.id='tvs';
+box.innerHTML='<div class="bd"></div><div class="bx" role="dialog" aria-label="Cari simbol"><div class="tp"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg><input id="tvsQ" type="text" placeholder="Simbol atau nama koin (mis. BTC)" autocomplete="off" autocapitalize="characters" spellcheck="false"><button type="button" class="x" aria-label="Tutup">\u00d7</button></div><div class="ch"><span class="pl">Crypto</span><select id="tvsX" aria-label="Sumber"><option value="all">Seluruh sumber</option></select><select id="tvsT" aria-label="Tipe"><option value="all">Seluruh tipe</option><option value="spot">Spot</option><option value="futures">Futures (Perpetual)</option></select></div><div class="ls" id="tvsL" role="listbox"></div></div>';
+v.appendChild(box);
+var Q=box.querySelector('#tvsQ'),X=box.querySelector('#tvsX'),T=box.querySelector('#tvsT'),L=box.querySelector('#tvsL');
+var rows=[],res=[],sel=0,busy=0,loadedAt=0,xl={};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function fx(n){try{return typeof fp==='function'?fp(n):String(n)}catch(e){return String(n)}}
+function hue(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%360;return h}
+var EXC={binance:['#f3ba2f','#000'],bybit:['#17181e','#f7a600'],okx:['#000','#fff'],kucoin:['#23af91','#fff'],gate:['#2354e6','#fff'],mexc:['#2d6cdf','#fff'],bitget:['#00d4e0','#000'],hyperliquid:['#97fce4','#000'],biquote:['#6a6d78','#fff']};
+function exStyle(k){var c=EXC[k]||['hsl('+hue(k)+' 50% 42%)','#fff'];return 'background:'+c[0]+';color:'+c[1]}
+function fillX(){var cur=X.value,seen={},h='<option value="all">Seluruh sumber</option>';rows.forEach(function(r){if(!seen[r.x]){seen[r.x]=1;xl[r.x]=r.xl}});Object.keys(seen).sort(function(a,b){return xl[a]<xl[b]?-1:1}).forEach(function(k){h+='<option value="'+esc(k)+'">'+esc(xl[k])+'</option>'});X.innerHTML=h;X.value=seen[cur]?cur:'all'}
+function render(){
+  var q=(Q.value||'').trim().toUpperCase().replace(/\.P$/,'').replace(/[\s\/\-_.]/g,''),xv=X.value,tv=T.value;
+  var a=[];
+  rows.forEach(function(r){
+    if(xv!=='all'&&r.x!==xv)return;if(tv!=='all'&&r.m!==tv)return;
+    var b=String(r.base).toUpperCase(),s=String(r.sym).toUpperCase(),sc=0;
+    if(q){sc=b===q?0:b.indexOf(q)===0?1:b.indexOf(q)>0?2:s.indexOf(q)>=0?3:-1;if(sc<0)return}
+    a.push([sc,r]);
+  });
+  a.sort(function(p,q2){return p[0]-q2[0]||(q2[1].q-p[1].q)});
+  res=a.slice(0,150).map(function(p){return p[1]});sel=0;
+  if(!res.length){L.innerHTML='<div class="em">'+(busy?'Memuat dari semua exchange\u2026':(rows.length?'Tidak ada simbol yang cocok.':'Data belum tersedia. Coba lagi sebentar.'))+'</div>';return}
+  L.innerHTML=res.map(function(r,i){
+    var base=String(r.base),ic=base.replace(/^(1000000|10000|1000|1M)/i,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+    var perp=r.m==='futures';
+    return '<div class="rw'+(i===0?' on':'')+'" role="option" data-i="'+i+'"><span class="av" style="background:hsl('+hue(base)+' 50% 42%)">'+esc(base.slice(0,2).toUpperCase())+(ic?'<img alt="" loading="lazy" src="https://cdn.jsdelivr.net/gh/spothq/cryptocurrency-icons@master/128/color/'+ic+'.png" onerror="this.remove()">':'')+'</span>'
+     +'<div class="nm"><b>'+esc(r.sym)+(perp?'<em>.P</em>':'')+'</b><small>'+esc(base)+' / TetherUS<i>'+(perp?'SWAP CRYPTO':'SPOT CRYPTO')+'</i></small></div>'
+     +'<div class="pc"><span>'+esc(fx(r.price))+'</span><small class="'+(r.pct>=0?'up':'dn')+'">'+(r.pct>=0?'+':'')+(+r.pct||0).toFixed(2)+'%</small></div>'
+     +'<div class="ex"><span>'+esc(r.xl)+'</span><span class="ea" style="'+exStyle(r.x)+'">'+esc(String(r.xl).charAt(0))+'</span></div></div>';
+  }).join('');
+}
+function load(force){
+  if(typeof window.IQChartAll!=='function'){render();return}
+  if(!force&&rows.length&&Date.now()-loadedAt<60000)return;
+  ['spot','futures'].forEach(function(m){
+    busy++;
+    window.IQChartAll(m).then(function(r){rows=rows.filter(function(x){return x.m!==m}).concat(r||[]);loadedAt=Date.now()}).catch(function(){}).then(function(){busy--;fillX();render()});
+  });
+  render();
+}
+function open(init){box.classList.add('on');Q.value=init||'';load();render();setTimeout(function(){Q.focus();Q.select()},30)}
+function close(){box.classList.remove('on')}
+function go(i){var r=res[i];if(!r)return;close();try{window.IQChartGo(r.x,r.m,r.sym)}catch(e){}}
+function mark(n){var rs=L.querySelectorAll('.rw');if(!rs.length)return;sel=(n+rs.length)%rs.length;rs.forEach(function(e,i){e.classList.toggle('on',i===sel)});rs[sel].scrollIntoView({block:'nearest'})}
+Q.addEventListener('input',render);X.addEventListener('change',render);T.addEventListener('change',render);
+Q.addEventListener('keydown',function(e){if(e.key==='ArrowDown'){e.preventDefault();mark(sel+1)}else if(e.key==='ArrowUp'){e.preventDefault();mark(sel-1)}else if(e.key==='Enter'){e.preventDefault();go(sel)}else if(e.key==='Escape'){e.preventDefault();close()}});
+L.addEventListener('click',function(e){var r=e.target.closest('.rw');if(r)go(+r.dataset.i)});
+box.querySelector('.bd').addEventListener('click',close);box.querySelector('.x').addEventListener('click',close);
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&box.classList.contains('on'))close()});
+pill.addEventListener('click',function(e){e.preventDefault();e.stopImmediatePropagation();open('')},true);
+if(sr)sr.addEventListener('focus',function(){open(sr.value);sr.blur()});
+window.IQSymbolSearch=open;
+})();</script>
+
 <script id="iq-font">
 (function(){
 var K='iqcrypto.font',G={"Sans": ["Inter", "Roboto", "Open Sans", "Lato", "Montserrat", "Poppins", "Nunito", "Nunito Sans", "Raleway", "Work Sans", "Source Sans 3", "Noto Sans", "Ubuntu", "Rubik", "Manrope", "DM Sans", "Plus Jakarta Sans", "Outfit", "Sora", "Lexend", "Lexend Deca", "Figtree", "Barlow", "Mulish", "Karla", "Cabin", "Quicksand", "Josefin Sans", "Fira Sans", "IBM Plex Sans", "Oxanium", "Exo 2", "Titillium Web", "Hind", "PT Sans", "Oswald", "Archivo", "Public Sans", "Red Hat Display", "Albert Sans", "Urbanist", "Be Vietnam Pro", "Kanit", "Prompt", "Heebo", "Assistant", "Overpass", "Space Grotesk", "Syne", "Jost", "Chivo", "Signika", "Asap", "Maven Pro", "Catamaran", "Varela Round", "Comfortaa", "Baloo 2", "Atkinson Hyperlegible", "Onest", "Geologica", "Inter Tight", "Instrument Sans", "Bricolage Grotesque", "Readex Pro", "Open Sans Condensed", "Roboto Condensed", "Encode Sans", "Libre Franklin", "Noto Sans Display", "Commissioner", "Epilogue", "Hanken Grotesk", "Schibsted Grotesk", "Golos Text", "Wix Madefor Text"], "Serif": ["Merriweather", "Playfair Display", "Lora", "PT Serif", "Noto Serif", "Source Serif 4", "Libre Baskerville", "Crimson Text", "EB Garamond", "Cormorant Garamond", "Bitter", "Roboto Slab", "Zilla Slab", "Arvo", "Vollkorn", "Spectral", "DM Serif Display", "Cardo", "Alegreya", "Domine", "Frank Ruhl Libre", "Newsreader", "Fraunces", "Libre Caslon Text", "Gelasio", "Literata", "Old Standard TT", "Prata", "Rokkitt", "Slabo 27px"], "Mono": ["JetBrains Mono", "Fira Code", "IBM Plex Mono", "Source Code Pro", "Roboto Mono", "Space Mono", "Inconsolata", "Ubuntu Mono", "DM Mono", "Courier Prime", "Red Hat Mono", "Overpass Mono", "Cousine", "Share Tech Mono", "VT323", "Anonymous Pro", "PT Mono", "Martian Mono", "Azeret Mono", "Noto Sans Mono", "Oxygen Mono", "Major Mono Display"], "Display": ["Pacifico", "Lobster", "Dancing Script", "Caveat", "Permanent Marker", "Bebas Neue", "Anton", "Righteous", "Orbitron", "Audiowide", "Press Start 2P", "Bangers", "Fredoka", "Patrick Hand", "Indie Flower", "Shadows Into Light", "Amatic SC", "Satisfy", "Great Vibes", "Cinzel", "Abril Fatface", "Alfa Slab One", "Russo One", "Teko", "Rajdhani", "Saira", "Chakra Petch", "Michroma", "Share Tech", "Black Ops One", "Special Elite", "Monoton", "Bungee", "Squada One", "Passion One", "Staatliches", "Concert One", "Kalam", "Sacramento", "Cookie", "Yellowtail", "Courgette", "Handlee", "Architects Daughter", "Gloria Hallelujah", "Rock Salt", "Creepster", "Fascinate", "Aldrich", "Electrolize", "Iceland", "Quantico", "Syncopate"]},SYS=[["Sistem (bawaan perangkat)", "system-ui,-apple-system,'Segoe UI',Roboto,sans-serif"], ["Arial", "Arial,Helvetica,sans-serif"], ["Helvetica", "Helvetica,Arial,sans-serif"], ["Verdana", "Verdana,Geneva,sans-serif"], ["Tahoma", "Tahoma,Geneva,sans-serif"], ["Trebuchet MS", "'Trebuchet MS',sans-serif"], ["Segoe UI", "'Segoe UI',sans-serif"], ["Georgia", "Georgia,serif"], ["Times New Roman", "'Times New Roman',Times,serif"], ["Palatino", "'Palatino Linotype',Palatino,serif"], ["Garamond", "Garamond,serif"], ["Courier New", "'Courier New',Courier,monospace"], ["Monospace", "ui-monospace,Menlo,Consolas,monospace"], ["Serif umum", "serif"], ["Sans-serif umum", "sans-serif"], ["Cursive umum", "cursive"], ["Comic Sans MS", "'Comic Sans MS','Comic Sans',cursive"]],FB={Sans:'sans-serif',Serif:'serif',Mono:'monospace',Display:'sans-serif'};
